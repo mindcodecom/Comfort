@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>راحة - الدعم النفسي</title>
+<style>
+  /* التصميم الأساسي */
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(to bottom, #a8edea, #fed6e3);
+    color: #333;
+    padding: 20px;
+    transition: background 2s ease, direction 0.5s ease;
+    margin: 0;
+  }
+  h1 {
+    font-size: 2em;
+    margin-bottom: 10px;
+  }
+  select, button, input {
+    padding: 12px 20px;
+    font-size: 1.2em;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    min-width: 200px;
+    box-sizing: border-box;
+  }
+  button {
+    background: #4caf50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background 0.3s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  button:hover {
+    background: #388e3c;
+  }
+  .icon-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .icon {
+    width: 120px;
+    height: 120px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.3s;
+    cursor: pointer;
+    padding: 10px;
+  }
+  .icon:hover {
+    transform: scale(1.05);
+  }
+  .icon img {
+    width: 45px;
+    margin-bottom: 10px;
+  }
+  .breathing-circle {
+    width: 160px;
+    height: 160px;
+    border: 8px solid #4caf50;
+    border-radius: 50%;
+    margin: 40px auto 20px;
+    animation: breathe 8s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% {
+      transform: scale(1);
+      border-color: #4caf50;
+      box-shadow: 0 0 10px #4caf50;
+    }
+    50% {
+      transform: scale(1.4);
+      border-color: #81c784;
+      box-shadow: 0 0 30px #81c784;
+    }
+  }
+  .privacy {
+    margin-top: 30px;
+    font-size: 1em;
+    background: rgba(255,255,255,0.8);
+    padding: 15px;
+    border-radius: 12px;
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-content {
+    background: white;
+    padding: 25px 20px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    position: relative;
+    font-size: 1.1em;
+  }
+  .close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 1.8em;
+    cursor: pointer;
+    user-select: none;
+  }
+  .iban {
+    background: #f0f0f0;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 15px 0 15px;
+    font-weight: bold;
+    user-select: all;
+    word-break: break-all;
+  }
+  form label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    text-align: left;
+  }
+  form input {
+    width: 100%;
+    margin-top: 5px;
+  }
+  form button {
+    width: 100%;
+    margin-top: 25px;
+  }
+  /* Session container hidden initially */
+  #breathingSession {
+    display: none;
+  }
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    .icon {
+      width: 100px;
+      height: 100px;
+      padding: 8px;
+    }
+    .icon img {
+      width: 35px;
+      margin-bottom: 6px;
+    }
+    select, button, input {
+      min-width: 150px;
+      font-size: 1em;
+      padding: 10px 15px;
+    }
+    .breathing-circle {
+      width: 130px;
+      height: 130px;
+      border-width: 6px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1 id="app-title">Welcome to Peace</h1>
+<p id="app-desc">Choose your language to start your journey to calmness</p>
+
+<select id="languageSelect" aria-label="Select language">
+  <option value="en">English</option>
+  <option value="fr">Français</option>
+  <option value="zh">中文</option>
+  <option value="ru">Русский</option>
+  <option value="ar">العربية</option>
+</select>
+
+<br><br>
+<button id="musicBtn" aria-pressed="false">🎵 Play Relaxing Music</button>
+<audio id="relaxMusic" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3" type="audio/mpeg" />
+  <!-- Fallback text -->
+  Your browser does not support the audio element.
+</audio>
+
+<div class="icon-container" id="mainIcons" role="list" aria-label="Main features">
+  <div class="icon" role="listitem" tabindex="0">
+    <img src="https://img.icons8.com/color/96/meditation.png" alt="" />
+    <p id="icon1">Meditation</p>
+  </div>
+  <div class="icon" role="listitem" tabindex="0">
+    <img src="https://img.icons8.com/color/96/relax.png" alt="" />
+    <p id="icon2">Relaxation</p>
+  </div>
+  <div class="icon" role="listitem" tabindex="0">
+    <img src="https://img.icons8.com/color/96/chat.png" alt="" />
+    <p id="icon3">Chat Support</p>
+  </div>
+  <div class="icon" role="listitem" tabindex="0">
+    <img src="https://img.icons8.com/color/96/positive-dynamic.png" alt="" />
+    <p id="icon4">Mood Tracker</p>
+  </div>
+  <div class="icon" id="paymentIcon" role="button" tabindex="0" aria-label="Pay $1 for Relax Session" style="cursor:pointer;">
+    <img src="https://img.icons8.com/color/96/money.png" alt="" />
+    <p id="icon5">Pay $1 for Relax Session</p>
+  </div>
+</div>
+
+<div class="privacy" id="privacy-text">
+  🔒 This site does not require registration and all your data is completely private.
+</div>
+
+<!-- Modal -->
+<div id="paymentModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMsg">
+  <div class="modal-content">
+    <span class="close" id="closeModal" role="button" tabindex="0" aria-label="Close modal">&times;</span>
+    <h2 id="modalTitle">Relax Session - $1</h2>
+    <p id="modalMsg">Please send payment to the IBAN below:</p>
+    <div class="iban" id="ibanNumber">BH80ALSA00343482100100</div>
+
+    <form id="paymentForm">
+      <label for="nameInput">Full Name:</label>
+      <input type="text" id="nameInput" name="fullName" required placeholder="John Doe" />
+
+      <label for="emailInput">Email Address:</label>
+      <input type="email" id="emailInput" name="email" required placeholder="email@example.com" />
+
+      <label for="countryCodeInput">Country Code (e.g. +20):</label>
+      <input type="text" id="countryCodeInput" name="countryCode" required placeholder="+20" pattern="^\+\d{1,4}$" title="Enter country code starting with + and 1-4 digits" />
+
+      <label for="phoneNumberInput">Phone Number:</label>
+      <input type="tel" id="phoneNumberInput" name="phoneNumber" required placeholder="1234567890" pattern="\d{6,15}" title="Enter phone number with 6 to 15 digits" />
+
+      <button type="submit" id="submitPayment">Submit Payment Details</button>
+    </form>
+  </div>
+</div>
+
+<!-- Breathing Session -->
+<div id="breathingSession" aria-live="polite">
+  <h1 id="sessionTitle">Breathing Exercise Session</h1>
+  <p class="instructions" id="instructionText">Inhale slowly and deeply...</p>
+  <div class="breathing-circle" aria-hidden="true"></div>
+  <button id="startPauseBtn" aria-pressed="false">Start Session</button>
+</div>
+
+<script>
+  const IBAN = "BH80ALSA00343482100100";
+
+  const translations = {
+    en: {
+      title: "Welcome to Peace",
+      desc: "Choose your language to start your journey to calmness",
+      icons: ["Meditation", "Relaxation", "Chat Support", "Mood Tracker", "Pay $1 for Relax Session"],
+      privacy: "🔒 This site does not require registration and all your data is completely private.",
+      modalTitle: "Relax Session - $1",
+      modalMsg: "Please send payment to the IBAN below:",
+      copyMsg: "IBAN copied!",
+      payBtnAfter: "Start Relax Session",
+      sessionTitle: "Breathing Exercise Session",
+      instructionStart: "Inhale slowly and deeply...",
+      musicPlay: "🎵 Play Relaxing Music",
+      musicPause: "⏸ Pause Music",
+      dir: "ltr",
+      stopSession: "Stop Session",
+      startSession: "Start Session",
+      formLabels: {
+        name: "Full Name:",
+        email: "Email Address:",
+        countryCode: "Country Code (e.g. +20):",
+        phone: "Phone Number:"
+      },
+      formPlaceholders: {
+        name: "John Doe",
+        email: "email@example.com",
+        countryCode: "+20",
+        phone: "1234567890"
+      },
+      formErrors: {
+        invalidCountryCode: "Please enter a valid country code starting with + and 1 to 4 digits.",
+        invalidPhone: "Please enter a valid phone number with 6 to 15 digits."
+      },
+      paymentSubmit: "Submit Payment Details",
+      paymentSuccess: "Thank you! Your payment details have been received. You will get a session code by email after verification."
+    },
+    fr: {
+      title: "Bienvenue sur Paix",
+      desc: "Choisissez votre langue pour commencer votre voyage vers le calme",
+      icons: ["Méditation", "Relaxation", "Support de chat", "Suivi de l'humeur", "Payer 1$ pour une séance de détente"],
+      privacy: "🔒 Ce site ne nécessite pas d'inscription et toutes vos données sont totalement privées.",
+      modalTitle: "Séance de détente - 1$",
+      modalMsg: "Veuillez envoyer le paiement à l'IBAN ci-dessous:",
+      copyMsg: "IBAN copié !",
+      payBtnAfter: "Commencer la séance de détente",
+      sessionTitle: "Session d'exercice de respiration",
+      instructionStart: "Inspirez lentement et profondément...",
+      musicPlay: "🎵 Jouer de la musique relaxante",
+      musicPause: "⏸ Mettre en pause la musique",
+      dir: "ltr",
+      stopSession: "Arrêter la séance",
+      startSession: "Commencer la séance",
+      formLabels: {
+        name: "Nom complet:",
+        email: "Adresse e-mail:",
+        countryCode: "Indicatif du pays (ex: +20):",
+        phone: "Numéro de téléphone:"
+      },
+      formPlaceholders: {
+        name: "Jean Dupont",
+        email: "email@exemple.com",
+        countryCode: "+20",
+        phone: "1234567890"
+      },
+      formErrors: {
+        invalidCountryCode: "Veuillez entrer un indicatif pays valide commençant par + et 1 à 4 chiffres.",
+        invalidPhone: "Veuillez entrer un numéro de téléphone valide comportant 6 à 15 chiffres."
+      },
+      paymentSubmit: "Soumettre les détails du paiement",
+      paymentSuccess: "Merci ! Vos informations de paiement ont été reçues. Vous recevrez un code de session par e-mail après vérification."
+    },
+    zh: {
+      title: "欢迎来到宁静",
+      desc: "选择您的语言，开始您的平静之旅",
+      icons: ["冥想", "放松", "聊天支持", "情绪追踪", "支付1美元进行放松会话"],
+      privacy: "🔒 本站无需注册，您的所有数据完全保密。",
+      modalTitle: "放松会话 - 1美元",
+      modalMsg: "请将付款发送到以下IBAN：",
+      copyMsg: "IBAN已复制！",
+      payBtnAfter: "开始放松会话",
+      sessionTitle: "呼吸练习课程",
+      instructionStart: "慢慢深呼吸...",
+      musicPlay: "🎵 播放放松音乐",
+      musicPause: "⏸ 暂停音乐",
+      dir: "ltr",
+      stopSession: "停止会话",
+      startSession: "开始会话",
+      formLabels: {
+        name: "全名:",
+        email: "电子邮件地址:",
+        countryCode: "国家代码 (例如 +20):",
+        phone: "电话号码:"
+      },
+      formPlaceholders: {
+        name: "张三",
+        email: "email@example.com",
+        countryCode: "+20",
+        phone: "1234567890"
+      },
+      formErrors: {
+        invalidCountryCode: "请输入有效的国家代码，以 + 开头，后跟 1 到 4 位数字。",
+        invalidPhone: "请输入有效的电话号码，包含 6 到 15 位数字。"
+      },
+      paymentSubmit: "提交付款详情",
+      paymentSuccess: "谢谢！您的付款详情已收到。验证后您将通过电子邮件收到会话代码。"
+    },
+    ru: {
+      title: "Добро пожаловать в Мир",
+      desc: "Выберите язык, чтобы начать свой путь к спокойствию",
+      icons: ["Медитация", "Расслабление", "Поддержка чата", "Отслеживание настроения", "Оплатить $1 за сеанс релаксации"],
+      privacy: "🔒 Этот сайт не требует регистрации, и все ваши данные полностью конфиденциальны.",
+      modalTitle: "Сеанс релаксации - $1",
+      modalMsg: "Пожалуйста, отправьте оплату на IBAN ниже:",
+      copyMsg: "IBAN скопирован!",
+      payBtnAfter: "Начать сеанс релаксации",
+      sessionTitle: "Сеанс дыхательных упражнений",
+      instructionStart: "Медленно и глубоко вдохните...",
+      musicPlay: "🎵 Воспроизвести расслабляющую музыку",
+      musicPause: "⏸ Пауза музыки",
+      dir: "ltr",
+      stopSession: "Остановить сеанс",
+      startSession: "Начать сеанс",
+      formLabels: {
+        name: "Полное имя:",
+        email: "Электронная почта:",
+        countryCode: "Код страны (например +20):",
+        phone: "Номер телефона:"
+      },
+      formPlaceholders: {
+        name: "Иван Иванов",
+        email: "email@example.com",
+        countryCode: "+20",
+        phone: "1234567890"
+      },
+      formErrors: {
+        invalidCountryCode: "Пожалуйста, введите правильный код страны, начиная с + и 1-4 цифры.",
+        invalidPhone: "Пожалуйста, введите правильный номер телефона от 6 до 15 цифр."
+      },
+      paymentSubmit: "Отправить данные платежа",
+      paymentSuccess: "Спасибо! Ваши платежные данные получены. После проверки вы получите код сеанса по электронной почте."
+    },
+    ar: {
+      title: "مرحباً بك في راحة",
+      desc: "اختر لغتك لبدء رحلتك نحو الهدوء",
+      icons: ["تأمل", "استرخاء", "دعم المحادثة", "متابعة المزاج", "ادفع 1 دولار لجلسة استرخاء"],
+      privacy: "🔒 هذا الموقع لا يتطلب تسجيل وجميع بياناتك سرية تماماً.",
+      modalTitle: "جلسة استرخاء - 1 دولار",
+      modalMsg: "يرجى إرسال المبلغ إلى رقم الآيبان التالي:",
+      copyMsg: "تم نسخ الآيبان!",
+      payBtnAfter: "ابدأ جلسة الاسترخاء",
+      sessionTitle: "جلسة تمارين التنفس",
+      instructionStart: "استنشق ببطء وعمق...",
+      musicPlay: "🎵 تشغيل موسيقى الاسترخاء",
+      musicPause: "⏸ إيقاف الموسيقى",
+      dir: "rtl",
+      stopSession: "إيقاف الجلسة",
+      startSession: "ابدأ الجلسة",
+      formLabels: {
+        name: "الاسم الكامل:",
+        email: "البريد الإلكتروني:",
+        countryCode: "كود الدولة (مثال: +20):",
+        phone: "رقم الهاتف:"
+      },
+      formPlaceholders: {
+        name: "محمد أحمد",
+        email: "email@example.com",
+        countryCode: "+20",
+        phone: "1234567890"
+      },
+      formErrors: {
+        invalidCountryCode: "يرجى إدخال كود الدولة صحيح يبدأ بـ + ويحتوي على 1 إلى 4 أرقام.",
+        invalidPhone: "يرجى إدخال رقم هاتف صحيح يتكون من 6 إلى 15 رقمًا."
+      },
+      paymentSubmit: "إرسال بيانات الدفع",
+      paymentSuccess: "شكرًا لك! تم استلام بيانات الدفع الخاصة بك. ستصلك رمز الجلسة عبر البريد الإلكتروني بعد التحقق."
+    }
+  };
+
+  const languageSelect = document.getElementById('languageSelect');
+  const appTitle = document.getElementById('app-title');
+  const appDesc = document.getElementById('app-desc');
+  const privacyText = document.getElementById('privacy-text');
+  const musicBtn = document.getElementById('musicBtn');
+  const modal = document.getElementById('paymentModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalMsg = document.getElementById('modalMsg');
+  const copyBtn = document.getElementById('copyBtn');
+  const ibanNumber = document.getElementById('ibanNumber');
+  const closeModalBtn = document.getElementById('closeModal');
+  const paymentIcon = document.getElementById('paymentIcon');
+  const mainIcons = document.getElementById('mainIcons');
+  const breathingSession = document.getElementById('breathingSession');
+  const instructionText = document.getElementById('instructionText');
+  const startPauseBtn = document.getElementById('startPauseBtn');
+  const sessionTitle = document.getElementById('sessionTitle');
+  const paymentForm = document.getElementById('paymentForm');
+
+  let currentLang = 'en';
+
+  // breathing animation variables
+  let intervalId;
+  let step = 0;
+  let running = false;
+
+  const instructions_ar = [
+    "استنشق ببطء وعمق من أنفك (4 ثواني)",
+    "احبس النفس (7 ثواني)",
+    "ازفر ببطء من فمك (8 ثواني)",
+    "احبس النفس (2 ثواني ثم ابدأ من جديد)"
+  ];
+
+  const stepDurations = [4000, 7000, 8000, 2000];
+
+  function getInstructionsForLang(lang) {
+    if(lang === 'ar') return instructions_ar;
+    // for simplicity, use English instructions for other languages, can be enhanced by adding more
+    return [
+      "Inhale slowly and deeply for 4 seconds",
+      "Hold your breath for 7 seconds",
+      "Exhale slowly through your mouth for 8 seconds",
+      "Hold your breath for 2 seconds then start again"
+    ];
+  }
+
+  function updateTexts(lang) {
+    const t = translations[lang];
+    currentLang = lang;
+
+    appTitle.textContent = t.title;
+    appDesc.textContent = t.desc;
+    privacyText.textContent = t.privacy;
+    musicBtn.textContent = t.musicPlay;
+    modalTitle.textContent = t.modalTitle;
+    modalMsg.textContent = t.modalMsg;
+    ibanNumber.textContent = IBAN;
+    sessionTitle.textContent = t.sessionTitle;
+    instructionText.textContent = t.instructionStart;
+
+    // update form labels and placeholders
+    document.querySelector('label[for="nameInput"]').textContent = t.formLabels.name;
+    document.getElementById('nameInput').placeholder = t.formPlaceholders.name;
+    document.querySelector('label[for="emailInput"]').textContent = t.formLabels.email;
+    document.getElementById('emailInput').placeholder = t.formPlaceholders.email;
+    document.querySelector('label[for="countryCodeInput"]').textContent = t.formLabels.countryCode;
+    document.getElementById('countryCodeInput').placeholder = t.formPlaceholders.countryCode;
+    document.querySelector('label[for="phoneNumberInput"]').textContent = t.formLabels.phone;
+    document.getElementById('phoneNumberInput').placeholder = t.formPlaceholders.phone;
+
+    // update icons text
+    const iconTexts = t.icons || [];
+    for (let i = 0; i < 5; i++) {
+      const el = document.getElementById(`icon${i + 1}`);
+      if (el && iconTexts[i]) el.textContent = iconTexts[i];
+    }
+
+    // reset direction
+    document.body.style.direction = t.dir;
+
+    // update startPauseBtn text if session running or not
+    if (running) {
+      startPauseBtn.textContent = t.stopSession;
+      startPauseBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      startPauseBtn.textContent = t.startSession;
+      startPauseBtn.setAttribute('aria-pressed', 'false');
+    }
+
+    // if relax session button exists, update text
+    const relaxBtn = document.getElementById('relaxSessionBtn');
+    if (relaxBtn) relaxBtn.textContent = t.payBtnAfter;
+  }
+
+  languageSelect.addEventListener('change', (e) => {
+    updateTexts(e.target.value);
+    stopBreathing(); // reset session display text
+  });
+
+  musicBtn.addEventListener('click', () => {
+    const music = document.getElementById('relaxMusic');
+    const t = translations[currentLang];
+    if (music.paused) {
+      music.play();
+      musicBtn.textContent = t.musicPause;
+      musicBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      music.pause();
+      musicBtn.textContent = t.musicPlay;
+      musicBtn.setAttribute('aria-pressed', 'false');
+    }
+  });
+
+  paymentIcon.addEventListener('click', () => {
+    modal.style.display = "flex";
+    modal.focus();
+  });
+  paymentIcon.addEventListener('keypress', (e) => {
+    if(e.key === 'Enter' || e.key === ' ') {
+      modal.style.display = "flex";
+      modal.focus();
+    }
+  });
+
+  closeModalBtn.addEventListener('click', () => {
+    modal.style.display = "none";
+    showRelaxSessionButton();
+  });
+  closeModalBtn.addEventListener('keypress', (e) => {
+    if(e.key === 'Enter' || e.key === ' ') {
+      modal.style.display = "none";
+      showRelaxSessionButton();
+    }
+  });
+
+  window.onclick = function(event) {
+    if (event.target === modal) {
+      modal.style.display = "none";
+      showRelaxSessionButton();
+    }
+  };
+
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(IBAN).then(() => {
+      alert(translations[currentLang].copyMsg);
+    });
+  });
+
+  function showRelaxSessionButton() {
+    if (!document.getElementById('relaxSessionBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'relaxSessionBtn';
+      btn.textContent = translations[currentLang].payBtnAfter;
+      btn.style.marginTop = '20px';
+      btn.addEventListener('click', () => {
+        mainIcons.style.display = 'none';
+        privacyText.style.display = 'none';
+        musicBtn.style.display = 'none';
+        languageSelect.style.display = 'none';
+        appTitle.style.display = 'none';
+        appDesc.style.display = 'none';
+
+        breathingSession.style.display = 'block';
+      });
+      document.body.appendChild(btn);
+    }
+  }
+
+  // Breathing session functions
+  function updateInstruction() {
+    const ins = getInstructionsForLang(currentLang);
+    instructionText.textContent = ins[step];
+    document.querySelector('.breathing-circle').style.animationDuration = (stepDurations[step] / 1000) + "s";
+  }
+
+  function nextStep() {
+    step = (step + 1) % stepDurations.length;
+    updateInstruction();
+  }
+
+  function startBreathing() {
+    updateInstruction();
+    intervalId = setInterval(nextStep, stepDurations[step]);
+  }
+
+  function stopBreathing() {
+    clearInterval(intervalId);
+    instructionText.textContent = translations[currentLang].instructionStart;
+    document.querySelector('.breathing-circle').style.animationDuration = "8s";
+  }
+
+  startPauseBtn.addEventListener('click', () => {
+    if (!running) {
+      running = true;
+      startPauseBtn.textContent = translations[currentLang].stopSession;
+      startPauseBtn.setAttribute('aria-pressed', 'true');
+      startBreathing();
+    } else {
+      running = false;
+      startPauseBtn.textContent = translations[currentLang].startSession;
+      startPauseBtn.setAttribute('aria-pressed', 'false');
+      stopBreathing();
+    }
+  });
+
+  // Handle payment form submission
+  paymentForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const t = translations[currentLang];
+    const countryCode = paymentForm.countryCode.value.trim();
+    const phone = paymentForm.phoneNumber.value.trim();
+
+    const countryCodePattern = /^\+\d{1,4}$/;
+    const phonePattern = /^\d{6,15}$/;
+
+    if (!countryCodePattern.test(countryCode)) {
+      alert(t.formErrors.invalidCountryCode);
+      paymentForm.countryCode.focus();
+      return;
+    }
+
+    if (!phonePattern.test(phone)) {
+      alert(t.formErrors.invalidPhone);
+      paymentForm.phoneNumber.focus();
+      return;
+    }
+
+    // Here, you can send data to the server or process as needed.
+    alert(t.paymentSuccess);
+
+    modal.style.display = "none";
+    showRelaxSessionButton();
+  });
+
+  // Initialize page texts
+  updateTexts(currentLang);
+</script>
+
+</body>
+</html>
